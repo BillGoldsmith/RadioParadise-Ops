@@ -17,22 +17,7 @@ export class ServersBandwidthComponent {
 
     pageData = [
 
-        {
-            subdomain: 'audio-0',
-            tags: ['stream-fm', 'build-audio', 'audio'],
-            links: [],
-            datacenter: 'DLS',
-            bandwidth: '150TB',
-            mrtg_namespace: 'localhost_rename4',
-        },
-        {
-            subdomain: 'audio-1',
-            tags: ['build-audio', 'audio'],
-            links: [],
-            datacenter: 'DLS',
-            bandwidth: '150TB',
-            mrtg_namespace: 'localhost_eno1',
-        },
+
         {
             subdomain: 'audio-5',
             tags: ['stream', 'build-audio', 'audio', 'dj-tools'],
@@ -55,7 +40,7 @@ export class ServersBandwidthComponent {
             links: [],
             datacenter: 'EU',
             bandwidth: '3Gb/s',
-            mrtg_namespace: 'localhost_enp4s0f0',
+            mrtg_namespace: '127.0.0.1_enp4s0f0',
         },
         {
             subdomain: 'server-12',
@@ -88,24 +73,6 @@ export class ServersBandwidthComponent {
             datacenter: 'DAL-2',
             bandwidth: '1PB@50Gb/s',
             mrtg_namespace: 'localhost_bond0',
-        },
-        {
-            subdomain: 'legacy',
-            tags: [],
-            links: [
-                {'label': 'apache', 'url': 'https://legacy.radioparadise.com/server-status-xny387reds22?refresh=5'},
-            ],
-            datacenter: ['us-west-2'],
-            bandwidth: '',
-            mrtg_namespace: 'localhost_ens5',
-        },
-        {
-            subdomain: 'admin',
-            tags: [],
-            links: [],
-            datacenter: ['us-west-2'],
-            bandwidth: '',
-            mrtg_namespace: 'localhost_eth0',
         },
         {
             subdomain: 'ec2-api',

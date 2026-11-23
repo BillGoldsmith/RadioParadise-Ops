@@ -14,6 +14,26 @@ interface PaymentColumn {
     snapshot?: boolean; // point-in-time value: month total shows the latest day instead of a sum
 }
 
+// detail records behind one ticked anomaly cell
+interface DetailSection {
+    key: string;
+    day: string;
+    provider: string;
+    col: PaymentColumn;
+    rows: any[];
+    fields: string[];
+}
+
+// preferred column order for detail records; any other fields follow in the order they appear
+const DETAIL_FIELDS = ['provider', 'date', 'user_id', 'name', 'email', 'amount', 'currency', 'amount_usd',
+    'status', 'status_date', 'frequency', 'subscr_id', 'charge_id', 'customer', 'rp_token', 'user_match'];
+
+const DETAIL_LABELS: Record<string, string> = {
+    provider: 'Provider', date: 'Date (UTC)', user_id: 'User', name: 'Name', email: 'Email', amount: 'Amount',
+    currency: 'Currency', amount_usd: 'USD', status: 'Status', status_date: 'Status date', frequency: 'Frequency',
+    subscr_id: 'Subscription', charge_id: 'Charge', customer: 'Customer', rp_token: 'RP token', user_match: 'User match',
+};
+
 @Component({
   selector: 'app-reports-payments',
   standalone: true,
@@ -27,6 +47,8 @@ export class ReportsPaymentsComponent {
     legend: {group: string, items: {term: string, description: string}[]}[] = [];
     legendNotes: string[] = [];
     loading = false;
+    // anomaly cells picked for analysis, keyed by day|provider|column key, in the order they were ticked
+    selected = new Map<string, DetailSection>();
     selectedTab = 0;
 
     providers = [
@@ -87,6 +109,7 @@ export class ReportsPaymentsComponent {
         this.pageData = false;
         this.legend = [];
         this.legendNotes = [];
+        this.selected.clear();
 
         this.http.get( environment.RPSERVER_OPI + 'reports/payments/getPaymentsMonthlyHealthReport/' + this.month + '/' + this.year, {withCredentials:true })
             .pipe(finalize(() => this.loading = false))
@@ -132,6 +155,74 @@ export class ReportsPaymentsComponent {
     // highlight error/anomaly cells that are non-zero
     isAlert(col: PaymentColumn, v: number | null){
         return !!v && (col.group === 'Anomalies' || col.key === 'payments.errors');
+    }
+
+    isSelected(day: any, provider: string, col: PaymentColumn){
+        return this.selected.has(this.selectionKey(day, provider, col));
+    }
+
+    toggleSelected(day: any, provider: string, col: PaymentColumn){
+        const key = this.selectionKey(day, provider, col);
+        if (this.selected.has(key)) {
+            this.selected.delete(key);
+            return;
+        }
+        // newest first; dates are 'YYYY-MM-DD HH:MM:SS' so string order is chronological
+        const rows = [...this.detailRows(day, provider, col)]
+            .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+        this.selected.set(key, {key, day: day.day, provider, col, rows, fields: this.detailFields(rows)});
+    }
+
+    removeSection(key: string){
+        this.selected.delete(key);
+    }
+
+    sectionsFor(provider: string): DetailSection[] {
+        return [...this.selected.values()].filter(s => s.provider === provider);
+    }
+
+    columnLabel(col: PaymentColumn){
+        return col.label.replace(/\n/g, ' ');
+    }
+
+    legendFor(col: PaymentColumn): string | undefined {
+        return this.pageData?.legend?.[col.key];
+    }
+
+    fieldLabel(field: string){
+        return DETAIL_LABELS[field] ?? field;
+    }
+
+    fieldValue(row: any, field: string){
+        const v = row[field];
+        if (v === null || v === undefined || v === '') return '—';
+        if (field === 'amount_usd') return (+v).toFixed(2);
+        return v;
+    }
+
+    private selectionKey(day: any, provider: string, col: PaymentColumn){
+        return day.day + '|' + provider + '|' + col.key;
+    }
+
+    // combined merges both providers' records and tags each with where it came from
+    private detailRows(day: any, provider: string, col: PaymentColumn): any[] {
+        if (provider === 'combined') {
+            return ['paypal', 'stripe'].flatMap(id =>
+                (day[id]?.details?.[col.key] ?? []).map(r => ({provider: this.providerLabel(id), ...r})));
+        }
+        return day[provider]?.details?.[col.key] ?? [];
+    }
+
+    private detailFields(rows: any[]): string[] {
+        const present = new Set<string>(rows.flatMap(r => Object.keys(r)));
+        return [
+            ...DETAIL_FIELDS.filter(f => present.has(f)),
+            ...[...present].filter(f => !DETAIL_FIELDS.includes(f)),
+        ];
+    }
+
+    private providerLabel(id: string){
+        return this.providers.find(p => p.id === id)?.label ?? id;
     }
 
     fmt(v: number | null){

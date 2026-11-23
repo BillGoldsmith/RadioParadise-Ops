@@ -43,8 +43,12 @@
                     <tbody>
                         <tr *ngFor="let d of pageData.days">
                             <td class="whitespace-nowrap">{{d.day}}</td>
-                            <td *ngFor="let c of columns" class="text-right" [class.section-start]="groupStart(c)"
+                            <td *ngFor="let c of columns" class="text-right whitespace-nowrap" [class.section-start]="groupStart(c)"
                                 [class.text-warn]="isAlert(c, value(d, p.id, c))">
+                                <input *ngIf="c.group === 'Anomalies'" type="checkbox" class="anomaly-check"
+                                       [disabled]="!value(d, p.id, c)"
+                                       [checked]="isSelected(d, p.id, c)"
+                                       (change)="toggleSelected(d, p.id, c)">
                                 {{fmt(value(d, p.id, c))}}
                             </td>
                         </tr>
@@ -57,6 +61,28 @@
                         </tr>
                     </tbody>
                 </table>
+
+                <div *ngFor="let sec of sectionsFor(p.id)" class="detail-section">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="m-0">{{columnLabel(sec.col)}} &middot; {{sec.day}} &middot; {{sec.rows.length}}</h3>
+                        <button mat-stroked-button (click)="removeSection(sec.key)">Close</button>
+                    </div>
+                    <p *ngIf="legendFor(sec.col)" class="text-secondary text-sm mt-1">{{legendFor(sec.col)}}</p>
+                    <p *ngIf="!sec.rows.length" class="text-secondary text-sm">No detail records for this count.</p>
+                    <div *ngIf="sec.rows.length" class="overflow-x-auto">
+                        <table class="detail-table">
+                            <thead>
+                                <tr><td *ngFor="let f of sec.fields" class="whitespace-nowrap font-semibold">{{fieldLabel(f)}}</td></tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let r of sec.rows">
+                                    <td *ngFor="let f of sec.fields" class="whitespace-nowrap">{{fieldValue(r, f)}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <p class="text-secondary text-sm">
                     Month row sums payments, new and cancelled subscriptions; active subscriptions and anomaly counts show the latest day.
                 </p>

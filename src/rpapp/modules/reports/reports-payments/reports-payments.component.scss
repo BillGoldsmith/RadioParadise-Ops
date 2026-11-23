@@ -10,3 +10,24 @@ td {
     padding-left: 0.75rem !important;
     padding-right: 0.75rem !important;
 }
+
+.anomaly-check {
+    margin-right: 0.25rem;
+    vertical-align: middle;
+    accent-color: var(--fuse-primary);
+}
+
+.detail-section {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--fuse-border);
+}
+
+.detail-table {
+    font-size: 0.8125rem;
+    margin-top: 0.5rem;
+
+    td:last-child {
+        border-right: none;
+    }
+}

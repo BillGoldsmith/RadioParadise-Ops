@@ -24,6 +24,8 @@ interface PaymentColumn {
 export class ReportsPaymentsComponent {
 
     pageData:any = false
+    legend: {group: string, items: {term: string, description: string}[]}[] = [];
+    legendNotes: string[] = [];
     loading = false;
     selectedTab = 0;
 
@@ -83,6 +85,8 @@ export class ReportsPaymentsComponent {
 
         this.loading = true;
         this.pageData = false;
+        this.legend = [];
+        this.legendNotes = [];
 
         this.http.get( environment.RPSERVER_OPI + 'reports/payments/getPaymentsMonthlyHealthReport/' + this.month + '/' + this.year, {withCredentials:true })
             .pipe(finalize(() => this.loading = false))
@@ -92,6 +96,7 @@ export class ReportsPaymentsComponent {
                     data.days.sort((a, b) => a.day.localeCompare(b.day));
                 }
                 this.pageData = data;
+                this.parseLegend(data?.legend ?? {});
             })
 
     }
@@ -131,6 +136,22 @@ export class ReportsPaymentsComponent {
 
     fmt(v: number | null){
         return v === null ? '—' : v.toLocaleString();
+    }
+
+    // server legend is keyed by column key; group it like the table, in column order,
+    // and keep keys that aren't columns (e.g. 'details') as plain notes
+    private parseLegend(legend: Record<string, string>) {
+        this.legend = this.groups
+            .map(group => ({
+                group,
+                items: this.columns
+                    .filter(c => c.group === group && legend[c.key])
+                    .map(c => ({term: c.label.replace(/\n/g, ' '), description: legend[c.key]})),
+            }))
+            .filter(g => g.items.length);
+        this.legendNotes = Object.keys(legend)
+            .filter(k => !this.columns.some(c => c.key === k))
+            .map(k => legend[k]);
     }
 
     private read(block: any, path: string): number | null {

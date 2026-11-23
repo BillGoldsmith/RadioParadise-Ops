@@ -60,12 +60,13 @@
                 <p class="text-secondary text-sm">
                     Month row sums payments, new and cancelled subscriptions; active subscriptions and anomaly counts show the latest day.
                 </p>
-                <ul class="text-secondary text-sm">
-                    <li><b>Orphan</b>: active at the gateway, not active in our DB</li>
-                    <li><b>Double</b>: a user with more than one subscription active at the gateway</li>
-                    <li><b>Phantom</b>: active in our DB, but cancelled, expired or missing at the gateway</li>
-                    <li><b>Suspended active</b>: active in our DB, suspended at the gateway</li>
-                </ul>
+                <div *ngFor="let g of legend" class="text-secondary text-sm">
+                    <div class="font-semibold">{{g.group}}</div>
+                    <ul class="mt-0">
+                        <li *ngFor="let l of g.items"><b>{{l.term}}</b>: {{l.description}}</li>
+                    </ul>
+                </div>
+                <p *ngFor="let n of legendNotes" class="text-secondary text-sm">{{n}}</p>
             </div>
         </mat-tab>
     </mat-tab-group>

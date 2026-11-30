@@ -35,28 +35,12 @@ export class ServersBandwidthComponent {
             mrtg_namespace: 'localhost_enp10s0f1np1',
         },
         {
-            subdomain: 'server-10',
-            tags: ['web', 'stream', 'audio-edge'],
-            links: [],
-            datacenter: 'EU',
-            bandwidth: '3Gb/s',
-            mrtg_namespace: '127.0.0.1_enp4s0f0',
-        },
-        {
             subdomain: 'server-11',
             tags: ['web', 'stream', 'audio-edge'],
             links: [],
             datacenter: 'EU',
             bandwidth: '500TB',
             mrtg_namespace: 'localhost_enp2s0f0',
-        },
-        {
-            subdomain: 'server-12',
-            tags: ['web', 'stream', 'audio-edge'],
-            links: [],
-            datacenter: 'EU',
-            bandwidth: '2Gb/s',
-            mrtg_namespace: 'localhost_enp1s0f0',
         },
         {
             subdomain: 'server-14',

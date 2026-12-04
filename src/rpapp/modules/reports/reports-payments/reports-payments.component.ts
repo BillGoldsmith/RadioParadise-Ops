@@ -69,7 +69,7 @@ export class ReportsPaymentsComponent {
         {key: 'orphan_subscriptions',       label: 'Orphan\nsubs',   group: 'Anomalies', snapshot: true},
         {key: 'phantom_subscriptions',      label: 'Phantom\nsubs',  group: 'Anomalies', snapshot: true},
         {key: 'double_subscriptions',       label: 'Double\nsubs',   group: 'Anomalies', snapshot: true},
-        {key: 'bad_recurring_payments',     label: 'Mislabeled\nrecurring', group: 'Anomalies', snapshot: true},
+        {key: 'mislabeled_recurring',       label: 'Mislabeled\nrecurring', group: 'Anomalies', snapshot: true},
         {key: 'suspended_active_subscriptions', label: 'Suspended\nactive', group: 'Anomalies', snapshot: true},
     ];
 

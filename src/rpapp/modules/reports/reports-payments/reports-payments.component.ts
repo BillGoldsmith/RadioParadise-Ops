@@ -14,7 +14,7 @@ interface PaymentColumn {
     snapshot?: boolean; // point-in-time value: month total shows the latest day instead of a sum
 }
 
-// detail records behind one ticked anomaly cell
+// detail records behind one ticked error/anomaly cell
 interface DetailSection {
     key: string;
     day: string;
@@ -47,7 +47,7 @@ export class ReportsPaymentsComponent {
     legend: {group: string, items: {term: string, description: string}[]}[] = [];
     legendNotes: string[] = [];
     loading = false;
-    // anomaly cells picked for analysis, keyed by day|provider|column key, in the order they were ticked
+    // error/anomaly cells picked for analysis, keyed by day|provider|column key, in the order they were ticked
     selected = new Map<string, DetailSection>();
     selectedTab = 0;
 
@@ -152,9 +152,13 @@ export class ReportsPaymentsComponent {
         return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
     }
 
-    // highlight error/anomaly cells that are non-zero
+    // error and anomaly columns carry detail records and are highlighted when non-zero
+    isFlagged(col: PaymentColumn){
+        return col.group === 'Anomalies' || col.key === 'payments.errors';
+    }
+
     isAlert(col: PaymentColumn, v: number | null){
-        return !!v && (col.group === 'Anomalies' || col.key === 'payments.errors');
+        return !!v && this.isFlagged(col);
     }
 
     isSelected(day: any, provider: string, col: PaymentColumn){

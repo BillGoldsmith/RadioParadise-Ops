@@ -45,7 +45,7 @@
                             <td class="whitespace-nowrap">{{d.day}}</td>
                             <td *ngFor="let c of columns" class="text-right whitespace-nowrap" [class.section-start]="groupStart(c)"
                                 [class.text-warn]="isAlert(c, value(d, p.id, c))">
-                                <input *ngIf="c.group === 'Anomalies'" type="checkbox" class="anomaly-check"
+                                <input *ngIf="isFlagged(c)" type="checkbox" class="anomaly-check"
                                        [disabled]="!value(d, p.id, c)"
                                        [checked]="isSelected(d, p.id, c)"
                                        (change)="toggleSelected(d, p.id, c)">

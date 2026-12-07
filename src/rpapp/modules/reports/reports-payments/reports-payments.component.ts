@@ -27,13 +27,13 @@ interface DetailSection {
 
 // preferred column order for detail records; any other fields follow in the order they appear
 const DETAIL_FIELDS = ['provider', 'date', 'user_id', 'name', 'email', 'amount', 'currency', 'amount_usd',
-    'error', 'error_message', 'status', 'status_date', 'frequency', 'recurring', 'subscr_id', 'charge_id',
+    'error', 'error_message', 'status', 'status_date', 'frequency', 'recurring', 'rp_active', 'subscr_id', 'charge_id',
     'customer', 'rp_token', 'user_match'];
 
 const DETAIL_LABELS: Record<string, string> = {
     provider: 'Provider', date: 'Date (UTC)', user_id: 'User', name: 'Name', email: 'Email', amount: 'Amount',
     currency: 'Currency', amount_usd: 'USD', status: 'Status', status_date: 'Status date', frequency: 'Frequency',
-    error: 'Error', error_message: 'Reason', recurring: 'Recurring',
+    error: 'Error', error_message: 'Reason', recurring: 'Recurring', rp_active: 'RP active',
     subscr_id: 'Subscription', charge_id: 'Charge', customer: 'Customer', rp_token: 'RP token', user_match: 'User match',
 };
 
@@ -66,7 +66,7 @@ export class ReportsPaymentsComponent {
         {key: 'subscriptions.new',          label: 'New',           group: 'Subscriptions'},
         {key: 'subscriptions.cancellations',label: 'Cancelled',     group: 'Subscriptions'},
         {key: 'subscriptions.count',        label: 'Active',        group: 'Subscriptions', snapshot: true},
-        {key: 'subscriptions.suspended',    label: 'Suspended',     group: 'Subscriptions', snapshot: true},
+        {key: 'subscriptions.suspended',    label: 'Suspended',     group: 'Subscriptions', snapshot: true, detailKey: 'suspended_subscriptions'},
         {key: 'orphan_payments',            label: 'Orphan\npayments',   group: 'Anomalies', snapshot: true},
         {key: 'phantom_payments',           label: 'Phantom\npayments',  group: 'Anomalies', snapshot: true},
         {key: 'orphan_subscriptions',       label: 'Orphan\nsubs',   group: 'Anomalies', snapshot: true},
@@ -155,13 +155,14 @@ export class ReportsPaymentsComponent {
         return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
     }
 
-    // error and anomaly columns carry detail records and are highlighted when non-zero
-    isFlagged(col: PaymentColumn){
-        return col.group === 'Anomalies' || col.key === 'payments.errors';
+    // anomaly columns and columns with a detailKey carry detail records that can be opened
+    hasDetails(col: PaymentColumn){
+        return col.group === 'Anomalies' || !!col.detailKey;
     }
 
+    // highlight error/anomaly cells that are non-zero
     isAlert(col: PaymentColumn, v: number | null){
-        return !!v && this.isFlagged(col);
+        return !!v && (col.group === 'Anomalies' || col.key === 'payments.errors');
     }
 
     isSelected(day: any, provider: string, col: PaymentColumn){

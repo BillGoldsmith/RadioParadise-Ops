@@ -12,6 +12,7 @@ interface PaymentColumn {
     label: string;
     group: string;
     snapshot?: boolean; // point-in-time value: month total shows the latest day instead of a sum
+    detailKey?: string; // key of the detail records under details, when it differs from key
 }
 
 // detail records behind one ticked error/anomaly cell
@@ -26,11 +27,13 @@ interface DetailSection {
 
 // preferred column order for detail records; any other fields follow in the order they appear
 const DETAIL_FIELDS = ['provider', 'date', 'user_id', 'name', 'email', 'amount', 'currency', 'amount_usd',
-    'status', 'status_date', 'frequency', 'subscr_id', 'charge_id', 'customer', 'rp_token', 'user_match'];
+    'error', 'error_message', 'status', 'status_date', 'frequency', 'recurring', 'subscr_id', 'charge_id',
+    'customer', 'rp_token', 'user_match'];
 
 const DETAIL_LABELS: Record<string, string> = {
     provider: 'Provider', date: 'Date (UTC)', user_id: 'User', name: 'Name', email: 'Email', amount: 'Amount',
     currency: 'Currency', amount_usd: 'USD', status: 'Status', status_date: 'Status date', frequency: 'Frequency',
+    error: 'Error', error_message: 'Reason', recurring: 'Recurring',
     subscr_id: 'Subscription', charge_id: 'Charge', customer: 'Customer', rp_token: 'RP token', user_match: 'User match',
 };
 
@@ -59,7 +62,7 @@ export class ReportsPaymentsComponent {
 
     columns: PaymentColumn[] = [
         {key: 'payments.count',             label: 'Count',         group: 'Payments'},
-        {key: 'payments.errors',            label: 'Errors',        group: 'Payments'},
+        {key: 'payments.errors',            label: 'Errors',        group: 'Payments', detailKey: 'payment_errors'},
         {key: 'subscriptions.new',          label: 'New',           group: 'Subscriptions'},
         {key: 'subscriptions.cancellations',label: 'Cancelled',     group: 'Subscriptions'},
         {key: 'subscriptions.count',        label: 'Active',        group: 'Subscriptions', snapshot: true},
@@ -190,7 +193,8 @@ export class ReportsPaymentsComponent {
     }
 
     legendFor(col: PaymentColumn): string | undefined {
-        return this.pageData?.legend?.[col.key];
+        const legend = this.pageData?.legend;
+        return legend?.[col.detailKey] ?? legend?.[col.key];
     }
 
     fieldLabel(field: string){
@@ -201,6 +205,7 @@ export class ReportsPaymentsComponent {
         const v = row[field];
         if (v === null || v === undefined || v === '') return '—';
         if (field === 'amount_usd') return (+v).toFixed(2);
+        if (typeof v === 'boolean') return v ? 'yes' : 'no';
         return v;
     }
 
@@ -212,9 +217,9 @@ export class ReportsPaymentsComponent {
     private detailRows(day: any, provider: string, col: PaymentColumn): any[] {
         if (provider === 'combined') {
             return ['paypal', 'stripe'].flatMap(id =>
-                (day[id]?.details?.[col.key] ?? []).map(r => ({provider: this.providerLabel(id), ...r})));
+                (day[id]?.details?.[col.detailKey ?? col.key] ?? []).map(r => ({provider: this.providerLabel(id), ...r})));
         }
-        return day[provider]?.details?.[col.key] ?? [];
+        return day[provider]?.details?.[col.detailKey ?? col.key] ?? [];
     }
 
     private detailFields(rows: any[]): string[] {
@@ -234,7 +239,7 @@ export class ReportsPaymentsComponent {
     }
 
     // server legend is keyed by column key; group it like the table, in column order,
-    // and keep keys that aren't columns (e.g. 'details') as plain notes
+    // and keep keys that aren't columns (e.g. 'details') as plain notes; detail keys show in their panel instead
     private parseLegend(legend: Record<string, string>) {
         this.legend = this.groups
             .map(group => ({
@@ -245,7 +250,7 @@ export class ReportsPaymentsComponent {
             }))
             .filter(g => g.items.length);
         this.legendNotes = Object.keys(legend)
-            .filter(k => !this.columns.some(c => c.key === k))
+            .filter(k => !this.columns.some(c => c.key === k || c.detailKey === k))
             .map(k => legend[k]);
     }
 
